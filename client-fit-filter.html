@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Client Fit Filter — The Sacred Exchange</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+.skip-link {
+  position: absolute; top: -100px; left: 16px;
+  background: #9b1348; color: #f0edf8;
+  padding: 8px 16px; font-size: 14px; font-weight: 500;
+  border-radius: 2px; text-decoration: none; z-index: 9999;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 16px; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --night:     #1e1540;
+  --dusk:      #2d1f5a;
+  --bone:      #f0edf8;
+  --parch:     #fef6e8;
+  --sage-bg:   #eef5e6;
+  --amber:     #e8a020;
+  --lime:      #8dc63f;
+  --pink:      #ff80c8;
+  --violet:    #b897ed;
+  --coral:     #ff862a;
+  --sage:      #b8c9a0;
+  --pink-dk:   #9b1348;
+  --amber-dk:  #704d0f;
+  --forest:    #2c5925;
+  --navy:      #1e1540;
+  --plum:      #3d2060;
+
+  /* Green / red flag columns */
+  --green-bg:  #eef5e6;
+  --green-acc: #2c5925;
+  --red-bg:    #fdf0f0;
+  --red-acc:   #7a1f1f;
+}
+
+body {
+  background: var(--bone);
+  color: var(--navy);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--night);
+  padding: 64px 48px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--lime), var(--pink), var(--amber), var(--violet));
+}
+.header-eyebrow {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--lime); margin-bottom: 20px;
+}
+.header-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 5.5vw, 58px);
+  font-weight: 300; color: var(--bone);
+  line-height: 1.1; max-width: 640px; margin-bottom: 16px;
+}
+.header-title em { font-style: italic; color: var(--pink); }
+.header-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: 18px;
+  color: var(--sage); max-width: 520px; line-height: 1.55;
+}
+
+/* ── INTRO ── */
+.intro {
+  max-width: 800px; margin: 0 auto;
+  padding: 52px 48px 40px;
+}
+.intro p {
+  font-size: 15px; line-height: 1.8;
+  color: var(--navy); margin-bottom: 20px;
+}
+.intro p.lead {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px; font-style: italic;
+  line-height: 1.55; margin-bottom: 28px;
+}
+
+/* ── HOW TO USE ── */
+.how-to {
+  background: var(--parch);
+  border-left: 4px solid var(--amber-dk);
+  padding: 28px 32px;
+  border-radius: 4px;
+  margin-bottom: 0;
+}
+.how-to-label {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--amber-dk); margin-bottom: 12px;
+}
+.how-to p {
+  font-size: 14px; line-height: 1.7;
+  color: var(--navy); margin-bottom: 0;
+}
+
+/* ── SCORE BAR ── */
+.score-bar {
+  background: var(--night);
+  padding: 28px 48px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.score-group {
+  display: flex; flex-direction: column; gap: 3px;
+}
+.score-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.2em; text-transform: uppercase;
+}
+.score-group.green .score-label { color: var(--lime); }
+.score-group.red   .score-label { color: var(--coral); }
+.score-group.total .score-label { color: var(--sage); }
+.score-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-weight: 300; line-height: 1;
+}
+.score-group.green .score-num { color: var(--lime); }
+.score-group.red   .score-num { color: var(--coral); }
+.score-group.total .score-num { color: var(--bone); }
+.score-divider {
+  width: 1px; height: 48px;
+  background: rgba(255,255,255,0.12);
+  flex-shrink: 0;
+}
+.score-verdict {
+  flex: 1;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--bone);
+  line-height: 1.4;
+  min-width: 200px;
+}
+.score-reset-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--sage);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.score-reset-btn:hover,
+.score-reset-btn:focus {
+  border-color: var(--pink);
+  color: var(--bone);
+  outline: none;
+}
+
+/* ── FILTER GRID ── */
+.filter-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 48px 48px;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+/* ── COLUMN HEADERS ── */
+.col-header {
+  padding: 20px 0 16px;
+  border-bottom: 2px solid;
+  margin-bottom: 4px;
+}
+.col-header.green { border-color: var(--green-acc); }
+.col-header.red   { border-color: var(--red-acc); }
+.col-eyebrow {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.col-header.green .col-eyebrow { color: var(--green-acc); }
+.col-header.red   .col-eyebrow { color: var(--red-acc); }
+.col-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 400; line-height: 1.1;
+}
+.col-header.green .col-title { color: var(--navy); }
+.col-header.red   .col-title { color: var(--navy); }
+.col-title em { font-style: italic; }
+.col-header.green .col-title em { color: var(--green-acc); }
+.col-header.red   .col-title em  { color: var(--red-acc); }
+
+/* ── SECTION LABEL WITHIN COLUMN ── */
+.section-tag {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  padding: 18px 0 8px;
+  border-top: 1px solid rgba(30,21,64,0.1);
+  margin-top: 6px;
+}
+.green-col .section-tag { color: var(--green-acc); }
+.red-col   .section-tag { color: var(--red-acc); }
+.section-tag:first-of-type { border-top: none; padding-top: 8px; }
+
+/* ── CHECKLIST ITEMS ── */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: background 0.12s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.check-item:hover { background: rgba(30,21,64,0.04); }
+.check-item.checked.green-item { background: rgba(44,89,37,0.09); }
+.check-item.checked.red-item   { background: rgba(122,31,31,0.07); }
+
+.check-item input[type="checkbox"] {
+  width: 18px; height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  cursor: pointer;
+  accent-color: var(--green-acc);
+  border-radius: 2px;
+}
+.check-item.red-item input[type="checkbox"] {
+  accent-color: var(--red-acc);
+}
+
+.check-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--navy);
+  flex: 1;
+}
+.check-text strong {
+  font-weight: 500;
+  display: block;
+  font-size: 14px;
+  margin-bottom: 1px;
+}
+.check-text span {
+  font-size: 12.5px;
+  font-style: italic;
+  color: #4b525a;
+  font-family: 'Cormorant Garamond', serif;
+  line-height: 1.5;
+}
+
+/* ── VERDICT PANEL ── */
+.verdict-panel {
+  max-width: 800px;
+  margin: 0 auto 64px;
+  padding: 0 48px;
+}
+.verdict-card {
+  border-radius: 4px;
+  padding: 36px 40px;
+  display: none;
+}
+.verdict-card.visible { display: block; }
+
+.verdict-card.proceed {
+  background: var(--green-bg);
+  border-left: 4px solid var(--green-acc);
+}
+.verdict-card.consider {
+  background: var(--parch);
+  border-left: 4px solid var(--amber-dk);
+}
+.verdict-card.decline {
+  background: var(--red-bg);
+  border-left: 4px solid var(--red-acc);
+}
+
+.verdict-headline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 400;
+  line-height: 1.2; margin-bottom: 12px;
+}
+.verdict-card.proceed  .verdict-headline { color: var(--green-acc); }
+.verdict-card.consider .verdict-headline { color: var(--amber-dk); }
+.verdict-card.decline  .verdict-headline { color: var(--red-acc); }
+
+.verdict-body {
+  font-size: 14px; line-height: 1.75;
+  color: var(--navy);
+}
+.verdict-body p { margin-bottom: 12px; }
+.verdict-body p:last-child { margin-bottom: 0; }
+
+/* ── PHILOSOPHY NOTE ── */
+.philosophy {
+  background: var(--night);
+  padding: 52px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.philosophy::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--violet), var(--pink), var(--lime));
+}
+.philosophy-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+.philosophy-label {
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--violet); margin-bottom: 20px;
+}
+.philosophy-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(22px, 3.5vw, 30px);
+  font-style: italic; font-weight: 300;
+  color: var(--bone); line-height: 1.45;
+  margin-bottom: 24px;
+}
+.philosophy-quote em { color: var(--pink); font-style: normal; }
+.philosophy-body {
+  font-size: 14px; line-height: 1.8;
+  color: var(--sage);
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--night);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 32px 48px;
+  text-align: center;
+}
+.footer-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-style: italic;
+  color: var(--bone); margin-bottom: 8px;
+}
+.footer-text {
+  font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--sage);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 680px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .header, .intro, .filter-wrap, .verdict-panel, .philosophy { padding-left: 24px; padding-right: 24px; }
+  .score-bar { padding: 20px 24px; }
+  .score-reset-btn { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a href="#filter-content" class="skip-link">Skip to filter</a>
+
+<!-- HEADER -->
+<header class="header" role="banner">
+  <div class="header-eyebrow">Freebie · The Sacred Exchange</div>
+  <h1 class="header-title">The Client<br><em>Fit Filter</em></h1>
+  <p class="header-sub">Before you spend another hour on the wrong person — run this. Seven green signals. Seven red ones. One clear answer.</p>
+</header>
+
+<!-- INTRO -->
+<section class="intro" aria-labelledby="intro-heading">
+  <h2 id="intro-heading" class="sr-only">Introduction</h2>
+  <p class="lead">The wrong client is not just a bad project. She is a nervous system event — and your nervous system keeps score even when your bank account doesn't.</p>
+  <p>This filter is not about being selective for its own sake. It is about recognising, before a conversation goes too far, whether this person is someone your best work can actually land with. The right client makes your work better. The wrong one makes you smaller.</p>
+  <p>Go through both columns. Be honest. The filter only works if you let it.</p>
+
+  <div class="how-to" role="note" aria-label="How to use this filter">
+    <div class="how-to-label">How to use this</div>
+    <p>Check every signal that applies to this specific prospect — positive signals on the left, concern signals on the right. The score at the top updates as you go. Use the verdict at the bottom as a starting point for your own judgement, not as a final verdict. You know things the filter doesn't.</p>
+  </div>
+</section>
+
+<!-- STICKY SCORE BAR -->
+<div class="score-bar" role="status" aria-live="polite" aria-label="Current score">
+  <div class="score-group green">
+    <div class="score-label">Opens the door</div>
+    <div class="score-num" id="green-count">0</div>
+  </div>
+  <div class="score-divider" aria-hidden="true"></div>
+  <div class="score-group red">
+    <div class="score-label">Closes it</div>
+    <div class="score-num" id="red-count">0</div>
+  </div>
+  <div class="score-divider" aria-hidden="true"></div>
+  <div class="score-group total">
+    <div class="score-label">Checked</div>
+    <div class="score-num" id="total-count">0</div>
+  </div>
+  <div class="score-verdict" id="score-verdict" aria-live="polite">Check the signals below to see your reading.</div>
+  <button class="score-reset-btn" id="reset-btn" aria-label="Reset all checkboxes">Reset</button>
+</div>
+
+<!-- FILTER -->
+<div class="filter-wrap" id="filter-content">
+  <div class="filter-grid" role="main">
+
+    <!-- GREEN COLUMN -->
+    <div class="green-col" role="region" aria-label="Positive signals — opens the door">
+      <div class="col-header green">
+        <div class="col-eyebrow">Positive signals</div>
+        <h2 class="col-title">She <em>opens</em><br>the door</h2>
+      </div>
+
+      <div class="section-tag">How they found you</div>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They came through referral or organic discovery">
+        <div class="check-text">
+          <strong>They came through referral or organic discovery</strong>
+          <span>Someone who sought you out specifically is already pre-qualified by the fact of their search.</span>
+        </div>
+      </label>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They referenced something specific about your work or philosophy">
+        <div class="check-text">
+          <strong>They referenced something specific about your work</strong>
+          <span>They read the essay, heard the episode, saw the post. They came knowing something real about how you think.</span>
+        </div>
+      </label>
+
+      <div class="section-tag">How they communicate</div>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They were clear about what they want and honest about what they don't know">
+        <div class="check-text">
+          <strong>They were clear about what they want — and honest about what they don't know</strong>
+          <span>This combination signals self-awareness. They're not performing certainty or hiding confusion.</span>
+        </div>
+      </label>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They asked questions about your process, not just your price">
+        <div class="check-text">
+          <strong>They asked about your process, not just your price</strong>
+          <span>Price-first enquiries often signal someone shopping. Process questions signal someone genuinely trying to understand the value.</span>
+        </div>
+      </label>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They responded to your communications promptly and clearly">
+        <div class="check-text">
+          <strong>They responded promptly and without drama</strong>
+          <span>How someone communicates before they're a client is a very accurate preview of how they'll communicate during.</span>
+        </div>
+      </label>
+
+      <div class="section-tag">What they're willing to do</div>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="They accepted your timeline, process, or pricing without pressure">
+        <div class="check-text">
+          <strong>They accepted your timeline and process without pushing back</strong>
+          <span>A client who respects your structure before the work begins is far more likely to respect it during.</span>
+        </div>
+      </label>
+
+      <label class="check-item green-item">
+        <input type="checkbox" class="green-check" aria-label="Their goal is realistic and they seem willing to do the work required">
+        <div class="check-text">
+          <strong>Their goal is realistic and they're willing to do the work</strong>
+          <span>The best working relationships happen when the client understands they are a participant, not a passenger.</span>
+        </div>
+      </label>
+
+    </div><!-- /green-col -->
+
+    <!-- RED COLUMN -->
+    <div class="red-col" role="region" aria-label="Concern signals — closes the door">
+      <div class="col-header red">
+        <div class="col-eyebrow">Concern signals</div>
+        <h2 class="col-title">She <em>closes</em><br>the door</h2>
+      </div>
+
+      <div class="section-tag">How they found you</div>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They compared you to cheaper alternatives in the first message">
+        <div class="check-text">
+          <strong>They compared you to cheaper alternatives in the first message</strong>
+          <span>If their opening move is to establish that your competition costs less, price is their primary filter — and it will stay that way.</span>
+        </div>
+      </label>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They reached out to multiple providers simultaneously and mentioned it">
+        <div class="check-text">
+          <strong>They're running a mass RFP — and they told you so</strong>
+          <span>There's nothing wrong with getting multiple quotes. But when a client leads with this, they're often optimising for cost, not fit.</span>
+        </div>
+      </label>
+
+      <div class="section-tag">How they communicate</div>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They were vague about what they need but certain about what they'll pay">
+        <div class="check-text">
+          <strong>Vague about the work, certain about the budget ceiling</strong>
+          <span>This pattern often leads to scope creep — because the work was never properly defined, but the price was locked early.</span>
+        </div>
+      </label>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They pushed back on your timeline, process, or standard terms before agreeing">
+        <div class="check-text">
+          <strong>They pushed back on your process before the work started</strong>
+          <span>Someone who negotiates your structure before you've begun is showing you, clearly, how they'll behave when things get difficult.</span>
+        </div>
+      </label>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They mentioned a previous provider who 'let them down' with strong emotion">
+        <div class="check-text">
+          <strong>They spoke about a past provider with strong blame and no reflection</strong>
+          <span>One bad experience is information. A pattern of them, told with heat and no accountability, is a different kind of information.</span>
+        </div>
+      </label>
+
+      <div class="section-tag">What they expect</div>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="They expect results you cannot guarantee or a timeline that is not realistic">
+        <div class="check-text">
+          <strong>They expect results you can't guarantee or a timeline that isn't realistic</strong>
+          <span>When a client's expectations are disconnected from reality at the start, that gap does not close — it grows. You will pay for it.</span>
+        </div>
+      </label>
+
+      <label class="check-item red-item">
+        <input type="checkbox" class="red-check" aria-label="Something in your body contracted when you read their message or finished the call">
+        <div class="check-text">
+          <strong>Your body said something your spreadsheet didn't</strong>
+          <span>The contraction in your chest, the reluctance to follow up, the relief when they didn't respond — these are data. They are worth including in this filter.</span>
+        </div>
+      </label>
+
+    </div><!-- /red-col -->
+
+  </div><!-- /filter-grid -->
+</div>
+
+<!-- VERDICT PANEL -->
+<div class="verdict-panel" role="region" aria-label="Your reading" aria-live="polite">
+
+  <div class="verdict-card proceed" id="verdict-proceed" aria-hidden="true">
+    <div class="verdict-headline">This person is worth a real conversation</div>
+    <div class="verdict-body">
+      <p>The signals here are genuinely positive. That doesn't mean this is the right client — it means the conditions for the right conversation exist. Show up fully. Run a proper discovery call. Let them tell you what they actually need, and let yourself notice whether your best work can land here.</p>
+      <p>The green flags you've checked are not a guarantee. They are an opening. What happens in the discovery conversation will tell you the rest.</p>
+    </div>
+  </div>
+
+  <div class="verdict-card consider" id="verdict-consider" aria-hidden="true">
+    <div class="verdict-headline">Proceed — with clear eyes and a clear contract</div>
+    <div class="verdict-body">
+      <p>The balance here is mixed, and that's real information. There are genuine reasons to be interested, and genuine reasons to be careful. Neither cancels the other out.</p>
+      <p>If you move forward: define everything in writing before you begin. Scope, deliverables, revision limits, communication norms, what happens if the brief changes. Not because you distrust this person — because clarity protects you both.</p>
+      <p>Pay particular attention to the concerns you checked. They won't necessarily become problems. But they are more likely to if left unaddressed.</p>
+    </div>
+  </div>
+
+  <div class="verdict-card decline" id="verdict-decline" aria-hidden="true">
+    <div class="verdict-headline">This one is not for you — and that is complete</div>
+    <div class="verdict-body">
+      <p>A no to this client is a yes to the right one. That is not a motivational reframe. It is a real mechanism: when you are not depleted by work that doesn't fit, you have the energy and presence to do extraordinary work with the people who do.</p>
+      <p>Declining a client who is not a good fit is an act of professional care — for you, and quietly for them too. They deserve someone whose whole self can show up for their work. Right now, for this work, that person is not you. And there is nothing wrong with knowing that.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- PHILOSOPHY NOTE -->
+<section class="philosophy" aria-label="The philosophy behind the filter">
+  <div class="philosophy-inner">
+    <div class="philosophy-label">The philosophy behind this filter</div>
+    <p class="philosophy-quote">The right client doesn't just pay you well. They make your work <em>better</em> — because they bring the conditions under which your best thinking can actually happen.</p>
+    <p class="philosophy-body">Filtering for fit is not about being precious or exclusive. It is about understanding that your work is not a commodity — it is a relationship between your expertise and someone else's willingness to receive it. When that relationship is right, both people are changed by it. When it isn't, both people pay for it, in different ways and for longer than either expects. This filter exists to help you know the difference before the invoice is raised.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-brand">The Sacred Exchange</div>
+  <div class="footer-text">Human-Led Sales for the AI Era · A free tool — share it freely</div>
+</footer>
+
+<script>
+(function() {
+  const greenChecks = document.querySelectorAll('.green-check');
+  const redChecks   = document.querySelectorAll('.red-check');
+  const greenCount  = document.getElementById('green-count');
+  const redCount    = document.getElementById('red-count');
+  const totalCount  = document.getElementById('total-count');
+  const verdict     = document.getElementById('score-verdict');
+  const vProceed    = document.getElementById('verdict-proceed');
+  const vConsider   = document.getElementById('verdict-consider');
+  const vDecline    = document.getElementById('verdict-decline');
+  const resetBtn    = document.getElementById('reset-btn');
+
+  // Toggle checked class on parent label
+  function toggleChecked(checkbox) {
+    const item = checkbox.closest('.check-item');
+    if (checkbox.checked) {
+      item.classList.add('checked');
+    } else {
+      item.classList.remove('checked');
+    }
+  }
+
+  function getVerdict(g, r, total) {
+    if (total === 0) return { text: 'Check the signals below to see your reading.', state: 'none' };
+
+    // Strong green majority
+    if (g >= 5 && r <= 1) return {
+      text: 'Strong fit. The signals point clearly toward a real conversation.',
+      state: 'proceed'
+    };
+    // Good green, no major reds
+    if (g >= 4 && r <= 2) return {
+      text: 'Generally positive. A few things to watch, but worth pursuing.',
+      state: 'proceed'
+    };
+    // Reds dominate
+    if (r >= 5 && g <= 2) return {
+      text: 'The concern signals outweigh the positives. Trust what you\'re seeing.',
+      state: 'decline'
+    };
+    // Heavy red
+    if (r >= 4 && g < r) return {
+      text: 'More concerns than openings here. Consider carefully.',
+      state: 'decline'
+    };
+    // Mixed
+    if (g > 0 && r > 0 && Math.abs(g - r) <= 2) return {
+      text: 'Mixed signals. Proceed with clear terms and clear eyes.',
+      state: 'consider'
+    };
+    // Green leads slightly
+    if (g > r) return {
+      text: 'More green than red. Worth a conversation — with a good contract.',
+      state: 'consider'
+    };
+    // Red leads slightly
+    if (r > g) return {
+      text: 'More concerns than openings. Be honest with yourself about the cost.',
+      state: 'decline'
+    };
+
+    return { text: 'Keep checking to get a clearer read.', state: 'none' };
+  }
+
+  function update() {
+    const g = Array.from(greenChecks).filter(c => c.checked).length;
+    const r = Array.from(redChecks).filter(c => c.checked).length;
+    const t = g + r;
+
+    greenCount.textContent = g;
+    redCount.textContent   = r;
+    totalCount.textContent = t;
+
+    const result = getVerdict(g, r, t);
+    verdict.textContent = result.text;
+
+    // Update verdict panels
+    vProceed.classList.remove('visible');
+    vConsider.classList.remove('visible');
+    vDecline.classList.remove('visible');
+    vProceed.setAttribute('aria-hidden', 'true');
+    vConsider.setAttribute('aria-hidden', 'true');
+    vDecline.setAttribute('aria-hidden', 'true');
+
+    if (t >= 3) {
+      if (result.state === 'proceed') {
+        vProceed.classList.add('visible');
+        vProceed.setAttribute('aria-hidden', 'false');
+      } else if (result.state === 'consider') {
+        vConsider.classList.add('visible');
+        vConsider.setAttribute('aria-hidden', 'false');
+      } else if (result.state === 'decline') {
+        vDecline.classList.add('visible');
+        vDecline.setAttribute('aria-hidden', 'false');
+      }
+    }
+  }
+
+  greenChecks.forEach(cb => {
+    cb.addEventListener('change', () => { toggleChecked(cb); update(); });
+  });
+  redChecks.forEach(cb => {
+    cb.addEventListener('change', () => { toggleChecked(cb); update(); });
+  });
+
+  resetBtn.addEventListener('click', () => {
+    greenChecks.forEach(cb => { cb.checked = false; cb.closest('.check-item').classList.remove('checked'); });
+    redChecks.forEach(cb => {   cb.checked = false; cb.closest('.check-item').classList.remove('checked'); });
+    update();
+  });
+
+  // Screen reader only helper
+  const style = document.createElement('style');
+  style.textContent = '.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }';
+  document.head.appendChild(style);
+})();
+</script>
+</body>
+</html>
